@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artur Moisés — Software Engineer</title>
+<meta name="description" content="Software Engineer specialized in Backend and Full Stack, passionate about architecture, distributed systems and building scalable products.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/organic.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="bg-grid" aria-hidden="true"></div>
+
+<header class="site-header">
+  <nav class="nav">
+    <a href="#top" class="nav-brand">
+      <span class="nav-brand-mark">A</span>
+      <span class="nav-brand-name">Artur Moisés</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#about" class="nav-link" data-i18n="navAbout"></a></li>
+      <li><a href="#stack" class="nav-link" data-i18n="navStack"></a></li>
+      <li><a href="#experience" class="nav-link" data-i18n="navExperience"></a></li>
+      <li><a href="#projects" class="nav-link" data-i18n="navProjects"></a></li>
+      <li><a href="#engineering" class="nav-link" data-i18n="navEngineering"></a></li>
+    </ul>
+    <div class="nav-actions">
+      <button type="button" id="lang-btn" class="lang-btn" aria-label="Change language"></button>
+      <a href="#contact" class="nav-contact" data-i18n="navContact"></a>
+    </div>
+  </nav>
+</header>
+
+<main id="top" class="wrap">
+
+  <section class="hero">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="hero-grid">
+      <div>
+        <div class="hero-status">
+          <span class="hero-status-dot"></span>
+          <span class="hero-status-text" data-i18n="heroAvailable"></span>
+        </div>
+        <p class="hero-kicker">Artur Moisés · Software Engineer</p>
+        <h1 class="hero-title"><span data-i18n="heroTitleA"></span><br><span class="hero-title-accent" data-i18n="heroTitleB"></span></h1>
+        <p class="hero-sub" data-i18n="heroSub"></p>
+        <div class="hero-cta">
+          <a href="#projects" class="btn-primary" data-i18n="ctaWork"></a>
+          <a href="#contact" class="btn-secondary" data-i18n="ctaContact"></a>
+        </div>
+        <div class="hero-links">
+          <a href="https://github.com/arturmois" target="_blank" rel="noopener" class="hero-link">GitHub</a>
+          <a href="https://www.linkedin.com/in/arturmoises" target="_blank" rel="noopener" class="hero-link">LinkedIn</a>
+          <a href="mailto:arturmoiscontato@gmail.com" class="hero-link">arturmoiscontato@gmail.com</a>
+        </div>
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-bar">
+          <span class="terminal-dot accent"></span>
+          <span class="terminal-dot accent-2"></span>
+          <span class="terminal-dot plain"></span>
+          <span class="terminal-label">~/artur — zsh</span>
+        </div>
+        <pre class="terminal-body" id="terminal-body"></pre>
+        <div class="terminal-stats">
+          <div class="terminal-stat">
+            <p class="terminal-stat-label" data-i18n="chipUptime"></p>
+            <p class="terminal-stat-value">3+ yrs</p>
+          </div>
+          <div class="terminal-stat">
+            <p class="terminal-stat-label" data-i18n="chipStack"></p>
+            <p class="terminal-stat-value">Node · TS</p>
+          </div>
+          <div class="terminal-stat">
+            <p class="terminal-stat-label" data-i18n="chipLocation"></p>
+            <p class="terminal-stat-value">Chapecó, BR</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div data-reveal="1">
+      <p class="section-kicker">01 — <span data-i18n="navAbout"></span></p>
+      <div class="about-grid">
+        <h2 class="section-title" data-i18n="aboutTitle"></h2>
+        <div class="about-copy">
+          <p data-i18n="aboutP1"></p>
+          <p data-i18n="aboutP2"></p>
+        </div>
+      </div>
+    </div>
+    <div class="metrics-grid" data-reveal="1" style="--reveal-delay:.12s">
+      <div class="metric">
+        <p class="metric-value" id="years"></p>
+        <p class="metric-label" data-i18n="metricYears"></p>
+      </div>
+      <div class="metric">
+        <p class="metric-value" id="companies"></p>
+        <p class="metric-label" data-i18n="metricCompanies"></p>
+      </div>
+      <div class="metric">
+        <p class="metric-value" id="integrations"></p>
+        <p class="metric-label" data-i18n="metricIntegrations"></p>
+      </div>
+      <div class="metric">
+        <p class="metric-value" id="technologies"></p>
+        <p class="metric-label" data-i18n="metricTechnologies"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="stack">
+    <div class="stack-header" data-reveal="1">
+      <div>
+        <p class="section-kicker">02 — <span data-i18n="navStack"></span></p>
+        <h2 class="section-title" data-i18n="stackTitle"></h2>
+      </div>
+      <p class="stack-sub" data-i18n="stackSub"></p>
+    </div>
+    <div class="stack-grid" id="stack-grid" data-reveal="1" style="--reveal-delay:.1s"></div>
+  </section>
+
+  <section id="experience">
+    <div data-reveal="1">
+      <p class="section-kicker">03 — <span data-i18n="navExperience"></span></p>
+      <h2 class="section-title" data-i18n="expTitle"></h2>
+    </div>
+    <div class="exp-list" id="exp-list"></div>
+  </section>
+
+  <section id="projects">
+    <div class="proj-header" data-reveal="1">
+      <p class="section-kicker">04 — <span data-i18n="navProjects"></span></p>
+      <h2 class="section-title" data-i18n="projTitle"></h2>
+    </div>
+
+    <article class="proj-featured" data-reveal="1">
+      <div>
+        <div class="proj-badges">
+          <span class="badge-featured" data-i18n="badgeFeatured"></span>
+          <span class="badge-private" data-i18n="badgePrivate"></span>
+        </div>
+        <h3 class="proj-featured-title">Driver Copilot</h3>
+        <p class="proj-featured-desc" data-i18n="dcDesc"></p>
+        <p class="proj-label" data-i18n="labelProblem"></p>
+        <p class="proj-featured-problem" data-i18n="dcProblem"></p>
+        <div class="proj-tech" id="dc-stack"></div>
+      </div>
+      <div>
+        <p class="proj-label proj-arch-label" data-i18n="labelArchitecture"></p>
+        <div class="proj-arch" id="dc-arch"></div>
+      </div>
+    </article>
+
+    <div class="proj-grid" id="proj-grid"></div>
+  </section>
+
+  <section id="engineering">
+    <div class="eng-header" data-reveal="1">
+      <p class="section-kicker">05 — <span data-i18n="navEngineering"></span></p>
+      <h2 class="section-title" data-i18n="engTitle"></h2>
+      <p class="eng-sub" data-i18n="engSub"></p>
+    </div>
+    <div class="eng-grid" data-reveal="1" style="--reveal-delay:.1s">
+      <div class="eng-flow">
+        <p class="eng-flow-label" data-i18n="engFlowLabel"></p>
+        <div id="eng-layers"></div>
+      </div>
+      <div>
+        <p class="eng-principles-label" data-i18n="engPrinciplesLabel"></p>
+        <div class="eng-principles-grid" id="eng-principles"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="github">
+    <div class="gh-header" data-reveal="1">
+      <div>
+        <p class="section-kicker">06 — GitHub</p>
+        <h2 class="section-title" data-i18n="ghTitle"></h2>
+      </div>
+      <a href="https://github.com/arturmois" target="_blank" rel="noopener" class="gh-link"><span id="gh-user-link"></span> →</a>
+    </div>
+    <div class="gh-stats" id="gh-stats" data-reveal="1" style="--reveal-delay:.1s"></div>
+    <div class="gh-panels">
+      <div class="gh-panel">
+        <p class="gh-panel-label" data-i18n="ghLanguages"></p>
+        <div class="gh-lang-list" id="gh-languages"></div>
+      </div>
+      <div class="gh-panel">
+        <p class="gh-panel-label" data-i18n="ghRecent"></p>
+        <div class="gh-repo-list" id="gh-repos"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="contact-glow" aria-hidden="true"></div>
+    <div class="contact-inner" data-reveal="1">
+      <p class="section-kicker">07 — <span data-i18n="navContact"></span></p>
+      <h2 class="contact-title" data-i18n="contactTitle"></h2>
+      <p class="contact-sub" data-i18n="contactSub"></p>
+      <div class="contact-actions">
+        <a href="mailto:arturmoiscontato@gmail.com" class="btn-lg primary">Email</a>
+        <a href="https://www.linkedin.com/in/arturmoises" target="_blank" rel="noopener" class="btn-lg secondary">LinkedIn</a>
+        <a href="https://github.com/arturmois" target="_blank" rel="noopener" class="btn-lg secondary">GitHub</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div>
+      <p class="footer-name">Artur Moisés</p>
+      <p class="footer-role">Software Engineer</p>
+    </div>
+    <div class="footer-links">
+      <a href="https://github.com/arturmois" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/arturmoises" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="mailto:arturmoiscontato@gmail.com">Email</a>
+    </div>
+    <p class="footer-copy">© 2026 Artur Moisés</p>
+  </div>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
