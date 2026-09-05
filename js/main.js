@@ -1,7 +1,21 @@
 (() => {
   'use strict';
 
-  const state = { lang: 'EN', gh: null, ghError: false };
+  const LANG_KEY = 'am-lang';
+
+  function readLang() {
+    try {
+      const saved = localStorage.getItem(LANG_KEY);
+      if (saved) return saved === 'pt' ? 'PT' : 'EN';
+    } catch (e) { /* private mode */ }
+    return (navigator.language || 'en').toLowerCase().indexOf('pt') === 0 ? 'PT' : 'EN';
+  }
+
+  function saveLang(lang) {
+    try { localStorage.setItem(LANG_KEY, lang === 'PT' ? 'pt' : 'en'); } catch (e) { /* private mode */ }
+  }
+
+  const state = { lang: readLang(), gh: null, ghError: false };
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -307,6 +321,7 @@
 
     $('#lang-btn').addEventListener('click', () => {
       state.lang = state.lang === 'EN' ? 'PT' : 'EN';
+      saveLang(state.lang);
       render();
     });
 

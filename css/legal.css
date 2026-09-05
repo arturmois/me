@@ -1,0 +1,181 @@
+/* Legal pages — long-form prose on the Organic system. */
+
+.legal {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 56px 24px 96px;
+}
+
+.legal-kicker {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.legal-title {
+  font-family: var(--font-heading);
+  font-size: clamp(30px, 5vw, 44px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  margin: 10px 0 0;
+}
+
+.legal-meta {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: color-mix(in srgb, var(--color-text) 48%, transparent);
+  margin-top: 14px;
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.legal-lead {
+  font-size: 16.5px;
+  line-height: 1.65;
+  margin: 26px 0 0;
+  padding: 18px 20px;
+  border-left: 3px solid var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 7%, transparent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.legal-toc {
+  margin: 34px 0 0;
+  padding: 20px 22px;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+}
+.legal-toc h2 {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-text) 50%, transparent);
+  margin: 0 0 12px;
+  font-weight: 400;
+}
+.legal-toc ol {
+  margin: 0;
+  padding-left: 20px;
+  columns: 2;
+  column-gap: 28px;
+  font-size: 14px;
+  line-height: 1.9;
+}
+.legal-toc a { color: inherit; text-decoration: none; }
+.legal-toc a:hover { color: var(--color-accent); text-decoration: underline; }
+
+/* style.css gives every `section` page-sized padding and a rule above it —
+   wrong rhythm for prose, so reset it here. */
+.legal section {
+  padding: 0;
+  border-top: 0;
+  margin-top: 44px;
+  scroll-margin-top: 84px;
+}
+
+.legal h2 {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  letter-spacing: -0.01em;
+  margin: 0 0 14px;
+}
+.legal h2 .n {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--color-accent);
+  margin-right: 10px;
+  vertical-align: 2px;
+}
+.legal h3 {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 24px 0 8px;
+}
+
+.legal p, .legal li { font-size: 15px; line-height: 1.72; }
+.legal p { margin: 0 0 14px; }
+.legal ul, .legal ol { margin: 0 0 14px; padding-left: 22px; }
+.legal li { margin-bottom: 7px; }
+.legal a { color: var(--color-accent); }
+
+.legal-table-wrap { overflow-x: auto; margin: 0 0 18px; }
+.legal table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.legal th {
+  text-align: left;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 400;
+  color: color-mix(in srgb, var(--color-text) 55%, transparent);
+  border-bottom: 1px solid var(--color-divider);
+  padding: 9px 12px 9px 0;
+}
+.legal td {
+  border-bottom: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent);
+  padding: 11px 12px 11px 0;
+  vertical-align: top;
+  line-height: 1.55;
+}
+.legal td code, .legal p code, .legal li code {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  background: color-mix(in srgb, var(--color-text) 7%, transparent);
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+
+.legal-note {
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  margin: 0 0 18px;
+  background: color-mix(in srgb, var(--color-text) 3%, transparent);
+}
+.legal-note p:last-child { margin-bottom: 0; }
+.legal-note strong { color: var(--color-accent-700); }
+
+.legal-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 13px;
+  text-decoration: none;
+  color: var(--color-bg);
+  background: var(--color-accent);
+  padding: 11px 18px;
+  border-radius: 999px;
+  transition: background .18s;
+}
+.legal-cta:hover { background: var(--color-accent-600); }
+
+.legal-related {
+  margin-top: 56px;
+  padding-top: 26px;
+  border-top: 1px solid var(--color-divider);
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+/* Bilingual: both languages live in the DOM so reviewers and crawlers
+   see the full text without JavaScript. The toggle only flips a class. */
+:root:not([data-lang='pt']) [lang='pt-BR'] { display: none; }
+:root[data-lang='pt'] [lang='en'] { display: none; }
+
+@media (max-width: 640px) {
+  .legal { padding: 40px 20px 72px; }
+  .legal-toc ol { columns: 1; }
+}
