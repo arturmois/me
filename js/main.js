@@ -43,289 +43,283 @@
     document.documentElement.lang = state.lang === 'PT' ? 'pt-BR' : 'en';
   }
 
-  // — hero terminal JSON block —
-  function renderTerminal() {
-    const body = $('#terminal-body');
-    if (!body) return;
-    body.innerHTML = '';
-    body.append(
-      el('span', { class: 'p1', text: '$' }), document.createTextNode(' whoami --json\n'),
-      el('span', { class: 'p2', text: '{' }), document.createTextNode('\n'),
-      document.createTextNode('  '), el('span', { class: 'p3', text: '"role"' }), document.createTextNode(': "Software Engineer",\n'),
-      document.createTextNode('  '), el('span', { class: 'p3', text: '"focus"' }), document.createTextNode(': ["backend", "full-stack"],\n'),
-      document.createTextNode('  '), el('span', { class: 'p3', text: '"runtime"' }), document.createTextNode(': ["node", "typescript"],\n'),
-      document.createTextNode('  '), el('span', { class: 'p3', text: '"data"' }), document.createTextNode(': ["mongodb", "postgres", "redis"],\n'),
-      document.createTextNode('  '), el('span', { class: 'p3', text: '"realtime"' }), document.createTextNode(': ["socket.io", "asterisk"],\n'),
-      document.createTextNode('  '), el('span', { class: 'p3', text: '"studying"' }), document.createTextNode(': ["ddd", "distributed-systems"]\n'),
-      el('span', { class: 'p2', text: '}' }), document.createTextNode('\n'),
-      el('span', { class: 'p1', text: '$ ' }), el('span', { class: 'terminal-cursor' })
-    );
-  }
+  // Hero diagram: one wire per channel, routed through the boxes in the HTML.
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const delivered = new Set();
+  const wires = {};
 
-  // — stack section —
-  function renderStack(lang) {
-    const grid = $('#stack-grid');
-    grid.innerHTML = '';
-    STACK[lang].forEach((group) => {
-      const list = el('ul', { class: 'stack-list' },
-        group.items.map((item) => el('li', {}, [el('span', { class: 'stack-item', text: item })])));
-      grid.appendChild(el('div', { class: 'stack-group' }, [
-        el('div', { class: 'stack-group-head' }, [
-          el('span', { class: 'stack-dot' }),
-          el('h3', { class: 'stack-group-title', text: group.name })
-        ]),
-        list
+  function renderFlow(lang, t) {
+    const channels = $('#flow-channels');
+    const rows = $('#flow-rows');
+    channels.innerHTML = '';
+    rows.innerHTML = '';
+    CHANNELS.forEach((ch) => {
+      const style = `--wire:var(--wire-${ch.id})`;
+      const btn = el('button', { type: 'button', class: 'flow-channel', style, text: ch.name[lang] });
+      btn.addEventListener('click', () => {
+        // Announce deliveries only once the visitor starts sending.
+        rows.setAttribute('aria-live', 'polite');
+        send(ch);
+      });
+      channels.appendChild(btn);
+      const live = delivered.has(ch.id);
+      rows.appendChild(el('li', { class: 'flow-row' + (live ? ' is-live' : ''), id: 'row-' + ch.id, style }, [
+        el('span', { class: 'flow-row-name', text: ch.name[lang] }),
+        el('span', { class: 'flow-row-event', text: live ? ch.event[lang] : t.flowWaiting })
       ]));
     });
+    drawWires();
   }
 
-  // — experience section —
-  function renderExperience(lang, t) {
-    const list = $('#exp-list');
-    list.innerHTML = '';
-    EXPERIENCE.forEach((job) => {
-      const head = el('div', { class: 'exp-head' }, [
-        el('h3', { class: 'exp-company', text: job.company })
-      ]);
-      if (job.current) {
-        head.appendChild(el('span', { class: 'exp-badge-current', text: t.badgeCurrent }));
+  function drawWires() {
+    const svg = $('#flow-wires');
+    const origin = $('#flow').getBoundingClientRect();
+    const box = (node) => {
+      const r = node.getBoundingClientRect();
+      return { l: r.left - origin.left, r: r.right - origin.left, t: r.top - origin.top, b: r.bottom - origin.top,
+        cx: (r.left + r.right) / 2 - origin.left, cy: (r.top + r.bottom) / 2 - origin.top };
+    };
+    const buttons = $$('.flow-channel').map(box);
+    const services = box($('#flow-services'));
+    const data = box($('#flow-data'));
+    const inbox = box($('.flow-inbox'));
+    const rows = $$('.flow-row').map(box);
+    const vertical = data.t >= services.b;
+
+    CHANNELS.forEach((ch, i) => {
+      const lane = (i - (CHANNELS.length - 1) / 2) * 14;
+      let d;
+      if (vertical) {
+        const x0 = buttons[i].cx;
+        const x = services.cx + lane;
+        const y0 = buttons[i].b;
+        const mid = (y0 + services.t) / 2;
+        const mid2 = (data.b + inbox.t) / 2;
+        d = `M${x0} ${y0} C${x0} ${mid} ${x} ${mid} ${x} ${services.t} V${data.b} C${x} ${mid2} ${x0} ${mid2} ${x0} ${inbox.t}`;
+      } else {
+        const y0 = buttons[i].cy;
+        const y = services.cy + lane;
+        const x0 = buttons[i].r;
+        const mid = (x0 + services.l) / 2;
+        const mid2 = (data.r + inbox.l) / 2;
+        const y1 = rows[i].cy;
+        d = `M${x0} ${y0} C${mid} ${y0} ${mid} ${y} ${services.l} ${y} H${data.r} C${mid2} ${y} ${mid2} ${y1} ${inbox.l} ${y1}`;
       }
-      const points = el('ul', { class: 'exp-points' },
-        job.points[lang].map((point) => el('li', { class: 'exp-point' }, [
-          el('span', { class: 'exp-point-dot' }), el('span', { text: point })
-        ])));
-      const tech = el('div', { class: 'exp-tech' },
-        job.tech.map((tc) => el('span', { class: 'exp-tech-tag', text: tc })));
-      const article = el('article', { class: 'exp-item', 'data-reveal': '1' }, [
-        el('div', {}, [
-          head,
-          el('p', { class: 'exp-role', text: job.role[lang] }),
-          el('p', { class: 'exp-period', text: job.period[lang] }),
-          el('p', { class: 'exp-place', text: job.place })
-        ]),
-        el('div', {}, [points, tech])
-      ]);
-      list.appendChild(article);
+      // Reuse the paths on redraw, so a resize never cuts a pulse short.
+      if (!wires[ch.id]) {
+        const path = (cls) => {
+          const p = document.createElementNS(SVG_NS, 'path');
+          p.setAttribute('class', cls);
+          return svg.appendChild(p);
+        };
+        wires[ch.id] = { wire: path('wire'), pulse: path('pulse') };
+        wires[ch.id].wire.style.stroke = `var(--wire-${ch.id})`;
+        wires[ch.id].pulse.setAttribute('pathLength', '1');
+      }
+      Object.values(wires[ch.id]).forEach((p) => p.setAttribute('d', d));
     });
   }
 
-  // — projects section —
-  function renderDcArch(lang) {
-    const box = $('#dc-arch');
+  function deliver(ch) {
+    delivered.add(ch.id);
+    const row = $('#row-' + ch.id);
+    row.classList.add('is-live');
+    $('.flow-row-event', row).textContent = ch.event[state.lang];
+  }
+
+  function send(ch, delay = 0) {
+    if (reducedMotion.matches) { deliver(ch); return; }
+    wires[ch.id].pulse
+      .animate([{ strokeDashoffset: 0.06 }, { strokeDashoffset: -1 }], { duration: 1100, delay, easing: 'cubic-bezier(.45,0,.4,1)' })
+      .finished.then(() => deliver(ch), () => {});
+  }
+
+  function renderMetrics(t) {
+    const box = $('#metrics');
     box.innerHTML = '';
-    DC_ARCH[lang].forEach((row) => {
-      box.appendChild(el('div', { class: 'proj-arch-row' }, [
-        el('span', { class: 'proj-arch-layer', text: row.layer }),
-        el('span', { class: 'proj-arch-value', text: row.value })
+    [['years', t.metricYears], ['companies', t.metricCompanies], ['integrations', t.metricIntegrations], ['technologies', t.metricTechnologies]]
+      .forEach(([key, label]) => box.appendChild(pair(label.toLowerCase().replace('erp', 'ERP'), METRICS[key])));
+  }
+
+  function pair(term, detail) {
+    return el('div', {}, [el('dt', { text: term }), el('dd', { text: detail })]);
+  }
+
+  function renderPairs(sel, items, term, detail) {
+    const box = $(sel);
+    box.innerHTML = '';
+    items.forEach((item) => box.appendChild(pair(item[term], item[detail])));
+  }
+
+  function renderStack(lang) {
+    const box = $('#stack-list');
+    box.innerHTML = '';
+    STACK[lang].forEach((group) => {
+      box.appendChild(el('div', {}, [
+        el('dt', { text: group.name }),
+        el('dd', {}, [el('ul', {}, group.items.map((item) => el('li', { text: item })))])
       ]));
     });
   }
 
-  function renderDcStack() {
-    const box = $('#dc-stack');
-    box.innerHTML = '';
-    DC_STACK.forEach((tc) => box.appendChild(el('span', { class: 'proj-tech-tag', text: tc })));
+  // Months since year 0, so job spans can be placed on one shared scale.
+  const monthIndex = (ym) => { const [y, m] = ym.split('-').map(Number); return y * 12 + m - 1; };
+
+  function renderExperience(lang) {
+    const list = $('#exp-list');
+    const open = $$('details', list).map((d) => d.open);
+    list.innerHTML = '';
+    const now = new Date();
+    const last = now.getFullYear() * 12 + now.getMonth() + 1;
+    const first = Math.min(...EXPERIENCE.map((job) => monthIndex(job.start)));
+    const pct = (months) => ((months / (last - first)) * 100).toFixed(2) + '%';
+
+    EXPERIENCE.forEach((job, i) => {
+      const start = monthIndex(job.start);
+      const end = job.end ? monthIndex(job.end) + 1 : last;
+      const details = el('details', { class: 'job' + (job.current ? ' is-current' : '') }, [
+        el('summary', {}, [
+          el('div', {}, [
+            el('h3', { class: 'job-company', text: job.company }),
+            el('p', { class: 'job-role', text: job.role[lang] })
+          ]),
+          el('div', { class: 'job-when' }, [
+            el('div', { class: 'job-track', 'aria-hidden': 'true' }, [
+              el('span', { class: 'job-span', style: `left:${pct(start - first)};width:${pct(end - start)}` })
+            ]),
+            el('p', { class: 'job-dates', text: `${job.period[lang]}, ${job.place}` }),
+            el('span', { class: 'job-toggle', 'aria-hidden': 'true' })
+          ])
+        ]),
+        el('div', { class: 'job-body' }, [
+          el('ul', {}, job.points[lang].map((point) => el('li', { text: point }))),
+          el('p', { class: 'tech', text: job.tech.join(', ') })
+        ])
+      ]);
+      details.open = open.length ? open[i] : job.current;
+      list.appendChild(details);
+    });
   }
 
   function renderProjects(lang, t) {
-    const grid = $('#proj-grid');
-    grid.innerHTML = '';
+    const list = $('#proj-list');
+    list.innerHTML = '';
     PROJECTS.forEach((p) => {
-      const head = el('div', { class: 'proj-card-head' }, [
-        el('h3', { class: 'proj-card-title', text: p.name }),
-        el('span', { class: 'proj-visibility', text: p.visibility[lang] })
-      ]);
-      const tech = el('div', { class: 'proj-card-tech' },
-        p.tech.map((tc) => el('span', { text: tc })));
-      const children = [head, el('p', { class: 'proj-card-desc', text: p.desc[lang] }), tech];
-      if (p.url) {
-        children.push(el('a', { class: 'proj-card-link', href: p.url, target: '_blank', rel: 'noopener', text: t.viewRepo + ' →' }));
-      }
-      grid.appendChild(el('article', { class: 'proj-card', 'data-reveal': '1' }, children));
+      const side = p.url
+        ? el('a', { class: 'text-link', href: p.url, target: '_blank', rel: 'noopener', text: t.viewRepo, 'aria-label': `${t.viewRepo}: ${p.name}` })
+        : el('span', { text: p.visibility[lang] });
+      list.appendChild(el('article', { class: 'project' }, [
+        el('h3', { text: p.name }),
+        el('div', {}, [
+          el('p', { text: p.desc[lang] }),
+          el('p', { class: 'project-tech', text: p.tech.join(', ') })
+        ]),
+        el('div', { class: 'project-side' }, [side])
+      ]));
     });
   }
 
-  // — engineering section —
   function renderLayers(lang) {
-    const box = $('#eng-layers');
-    box.innerHTML = '';
-    const layers = LAYERS[lang];
-    layers.forEach((layer, i) => {
-      box.appendChild(el('div', { class: 'eng-layer' }, [
-        el('span', { class: 'eng-layer-name', text: layer.name }),
-        el('span', { class: 'eng-layer-note', text: layer.note })
-      ]));
-      if (i < layers.length - 1) {
-        box.appendChild(el('div', { class: 'eng-arrow' }, [el('span', { text: '↓' })]));
-      }
-    });
-  }
-
-  function renderPrinciples(lang) {
-    const grid = $('#eng-principles');
-    grid.innerHTML = '';
-    PRINCIPLES[lang].forEach((pr) => {
-      grid.appendChild(el('div', { class: 'eng-principle' }, [
-        el('p', { class: 'eng-principle-name', text: pr.name }),
-        el('p', { class: 'eng-principle-note', text: pr.note })
+    const list = $('#eng-layers');
+    list.innerHTML = '';
+    LAYERS[lang].forEach((layer) => {
+      list.appendChild(el('li', {}, [
+        el('span', { class: 'layer-name', text: layer.name }),
+        el('span', { class: 'layer-note', text: layer.note.split(' · ').join(', ') })
       ]));
     });
   }
 
-  // — github section —
-  function ghDerived(lang, t) {
-    const gh = state.gh;
-    const dash = state.ghError ? '—' : '···';
-    if (!gh) {
-      return {
-        stats: [
-          { value: dash, label: t.ghReposLabel },
-          { value: dash, label: 'Stars' },
-          { value: dash, label: t.ghFollowersLabel },
-          { value: dash, label: t.ghFollowingLabel }
-        ],
-        languages: [], repos: []
-      };
-    }
-    const repos = gh.repos.filter((r) => !r.fork);
-    const stars = repos.reduce((a, r) => a + (r.stargazers_count || 0), 0);
-    const counts = {};
-    repos.forEach((r) => { if (r.language) counts[r.language] = (counts[r.language] || 0) + 1; });
-    const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 6);
-    const max = top.length ? top[0][1] : 1;
-    const fmt = (d) => new Date(d).toLocaleDateString(lang === 'PT' ? 'pt-BR' : 'en-GB', { day: '2-digit', month: 'short' });
-    return {
-      stats: [
-        { value: String(gh.user.public_repos ?? '—'), label: t.ghReposLabel },
-        { value: String(stars), label: 'Stars' },
-        { value: String(gh.user.followers ?? '—'), label: t.ghFollowersLabel },
-        { value: String(gh.user.following ?? '—'), label: t.ghFollowingLabel }
-      ],
-      languages: top.map(([name, count]) => ({ name, count: String(count), width: Math.round((count / max) * 100) + '%' })),
-      repos: repos.slice(0, 7).map((r) => ({
-        name: r.name,
-        url: r.html_url,
-        meta: [r.language, fmt(r.pushed_at || r.updated_at)].filter(Boolean).join(' · ')
-      }))
-    };
-  }
+  const LANG_COLORS = ['#4a63f0', '#f08a45', '#1fa878', '#e3b10e', '#8a93b3', '#d65a8a'];
 
   function renderGithub(lang, t) {
-    const data = ghDerived(lang, t);
+    const langs = $('#gh-languages');
+    const list = $('#gh-repos');
+    langs.innerHTML = '';
+    list.innerHTML = '';
+    if (!state.gh) {
+      const note = state.ghError ? t.ghError : t.ghLoading;
+      langs.appendChild(el('p', { class: 'gh-note', text: note }));
+      list.appendChild(el('p', { class: 'gh-note', text: note }));
+      return;
+    }
 
-    const stats = $('#gh-stats');
-    stats.innerHTML = '';
-    data.stats.forEach((s) => {
-      stats.appendChild(el('div', { class: 'gh-stat' }, [
-        el('p', { class: 'gh-stat-value', text: s.value }),
-        el('p', { class: 'gh-stat-label', text: s.label })
+    const repos = state.gh.filter((r) => !r.fork);
+    const counts = {};
+    repos.forEach((r) => { if (r.language) counts[r.language] = (counts[r.language] || 0) + 1; });
+    const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, LANG_COLORS.length);
+    langs.append(
+      el('div', { class: 'lang-bar', 'aria-hidden': 'true' },
+        top.map(([, count], i) => el('span', { style: `--c:${LANG_COLORS[i]};flex:${count}` }))),
+      el('ul', { class: 'lang-list' }, top.map(([name, count], i) => el('li', {}, [
+        el('span', { class: 'lang-swatch', style: `--c:${LANG_COLORS[i]}` }),
+        el('span', { text: name }),
+        el('b', { text: String(count) })
+      ])))
+    );
+
+    const fmt = (d) => new Date(d).toLocaleDateString(lang === 'PT' ? 'pt-BR' : 'en-GB', { day: '2-digit', month: 'short' });
+    repos.slice(0, 6).forEach((r) => {
+      list.appendChild(el('a', { class: 'repo', href: r.html_url, target: '_blank', rel: 'noopener' }, [
+        el('span', { class: 'repo-name', text: r.name }),
+        el('span', { class: 'repo-meta', text: fmt(r.pushed_at || r.updated_at) })
       ]));
     });
-
-    const langs = $('#gh-languages');
-    langs.innerHTML = '';
-    if (data.languages.length) {
-      data.languages.forEach((l) => {
-        langs.appendChild(el('div', {}, [
-          el('div', { class: 'gh-lang-head' }, [
-            el('span', { class: 'gh-lang-name', text: l.name }),
-            el('span', { class: 'gh-lang-count', text: l.count })
-          ]),
-          el('div', { class: 'gh-lang-bar' }, [
-            el('div', { class: 'gh-lang-bar-fill', style: `width:${l.width}` })
-          ])
-        ]));
-      });
-    } else {
-      langs.appendChild(el('p', { class: 'gh-empty', text: state.ghError ? '—' : '···' }));
-    }
-
-    const repos = $('#gh-repos');
-    repos.innerHTML = '';
-    if (data.repos.length) {
-      data.repos.forEach((r) => {
-        repos.appendChild(el('a', { class: 'gh-repo', href: r.url, target: '_blank', rel: 'noopener' }, [
-          el('span', { class: 'gh-repo-name', text: r.name }),
-          el('span', { class: 'gh-repo-meta', text: r.meta })
-        ]));
-      });
-    } else {
-      repos.appendChild(el('p', { class: 'gh-empty', text: state.ghError ? '—' : '···' }));
-    }
   }
 
   async function loadGithub() {
     try {
-      const [user, repos] = await Promise.all([
-        fetch('https://api.github.com/users/' + GITHUB_USER).then((r) => r.ok ? r.json() : Promise.reject(r.status)),
-        fetch('https://api.github.com/users/' + GITHUB_USER + '/repos?per_page=100&sort=updated').then((r) => r.ok ? r.json() : Promise.reject(r.status))
-      ]);
-      state.gh = { user, repos: Array.isArray(repos) ? repos : [] };
+      const res = await fetch('https://api.github.com/users/' + GITHUB_USER + '/repos?per_page=100&sort=pushed');
+      if (!res.ok) throw new Error(res.status);
+      state.gh = await res.json();
     } catch (e) {
       state.ghError = true;
     }
     renderGithub(state.lang, COPY[state.lang]);
   }
 
-  // — scroll reveal —
-  let io;
-  function setupReveal() {
-    const nodes = $$('[data-reveal]');
-    const show = (elm) => elm.classList.add('is-visible');
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      nodes.forEach(show);
-      return;
-    }
-    if (!io) {
-      io = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) { show(entry.target); io.unobserve(entry.target); }
-        });
-      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
-    }
-    nodes.forEach((elm) => {
-      if (elm.dataset.revealDone === '1') { show(elm); return; }
-      const r = elm.getBoundingClientRect();
-      if (r.top < window.innerHeight * 0.95) { elm.dataset.revealDone = '1'; show(elm); }
-      else io.observe(elm);
-    });
-    document.addEventListener('transitionend', (ev) => {
-      const t = ev.target;
-      if (t && t.dataset && t.dataset.reveal && t.classList.contains('is-visible')) t.dataset.revealDone = '1';
-    }, true);
-  }
-
-  // — full render —
   function render() {
     const lang = state.lang;
     const t = COPY[lang];
     applyStaticCopy(t);
     $('#lang-btn').textContent = t.langLabel;
-    renderStack(lang);
-    renderExperience(lang, t);
-    renderDcArch(lang);
+    $('#lang-btn').setAttribute('aria-label', t.langAria);
+    renderMetrics(t);
+    renderExperience(lang);
+    renderPairs('#dc-arch', DC_ARCH[lang], 'layer', 'value');
     renderProjects(lang, t);
     renderLayers(lang);
-    renderPrinciples(lang);
+    renderPairs('#eng-principles', PRINCIPLES[lang], 'name', 'note');
+    renderStack(lang);
     renderGithub(lang, t);
-    setupReveal();
+    renderFlow(lang, t);
+  }
+
+  function setupMenu() {
+    const btn = $('#menu-btn');
+    const links = $('#nav-links');
+    const toggle = (open) => {
+      links.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+    };
+    btn.addEventListener('click', () => toggle(!links.classList.contains('is-open')));
+    links.addEventListener('click', (ev) => { if (ev.target.closest('a')) toggle(false); });
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && links.classList.contains('is-open')) { toggle(false); btn.focus(); }
+    });
   }
 
   function init() {
-    $('#years').textContent = METRICS.years;
-    $('#companies').textContent = METRICS.companies;
-    $('#integrations').textContent = METRICS.integrations;
-    $('#technologies').textContent = METRICS.technologies;
-    $('#gh-user-link').textContent = '@' + GITHUB_USER;
-    renderTerminal();
-
     $('#lang-btn').addEventListener('click', () => {
       state.lang = state.lang === 'EN' ? 'PT' : 'EN';
       saveLang(state.lang);
       render();
     });
-
+    setupMenu();
     render();
+    new ResizeObserver(drawWires).observe($('#flow'));
+    CHANNELS.forEach((ch, i) => send(ch, 500 + i * 260));
     loadGithub();
   }
 
