@@ -9,10 +9,10 @@
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<meta name="theme-color" content="#2340e6">
+<meta name="theme-color" content="#07080d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -38,51 +38,32 @@
 <main id="top">
 
   <section class="hero">
-    <div class="wrap">
+    <canvas class="beam" id="hero-beam" aria-hidden="true"></canvas>
+    <div class="wrap hero-inner">
       <h1 class="hero-title" data-i18n="heroTitle"></h1>
       <div class="hero-intro">
-        <p class="hero-sub" data-i18n="heroSub"></p>
         <div>
-          <div class="hero-cta">
-            <a href="#projects" class="btn btn-solid" data-i18n="ctaWork"></a>
-            <a href="#contact" class="btn btn-line" data-i18n="ctaContact"></a>
-          </div>
+          <p class="hero-sub" data-i18n="heroSub"></p>
           <p class="hero-status" data-i18n="heroAvailable"></p>
         </div>
-      </div>
-
-      <div class="flow" id="flow">
-        <svg class="flow-wires" id="flow-wires" aria-hidden="true"></svg>
-        <div class="flow-channels" id="flow-channels"></div>
-        <div class="flow-node" id="flow-services">
-          <p class="flow-node-name" data-i18n="flowServices"></p>
-          <p>Node.js</p>
-          <p>Socket.io</p>
-        </div>
-        <div class="flow-node" id="flow-data">
-          <p class="flow-node-name" data-i18n="flowData"></p>
-          <p>MongoDB</p>
-          <p>Redis</p>
-        </div>
-        <div class="flow-inbox">
-          <p class="flow-node-name" data-i18n="flowInbox"></p>
-          <ul id="flow-rows"></ul>
+        <div class="actions">
+          <a href="#projects" class="btn btn-solid" data-i18n="ctaWork"></a>
+          <a href="#contact" class="btn btn-soft" data-i18n="ctaContact"></a>
         </div>
       </div>
-      <p class="flow-hint" data-i18n="flowHint"></p>
     </div>
   </section>
 
-  <section id="about" class="wrap section">
+  <section id="about" class="wrap section side">
     <h2 class="section-title" data-i18n="aboutTitle"></h2>
     <div class="about-copy">
       <p data-i18n="aboutP1"></p>
       <p data-i18n="aboutP2"></p>
+      <dl class="metrics" id="metrics"></dl>
     </div>
-    <dl class="metrics" id="metrics"></dl>
   </section>
 
-  <section id="experience" class="wrap section">
+  <section id="experience" class="wrap section side">
     <h2 class="section-title" data-i18n="expTitle"></h2>
     <div id="exp-list"></div>
   </section>
@@ -142,13 +123,14 @@
   </section>
 
   <section id="contact" class="contact">
-    <div class="wrap">
+    <canvas class="beam" id="contact-beam" aria-hidden="true"></canvas>
+    <div class="wrap contact-inner">
       <h2 class="contact-title" data-i18n="contactTitle"></h2>
       <p class="contact-sub" data-i18n="contactSub"></p>
       <a href="mailto:arturmoiscontato@gmail.com" class="contact-mail">arturmoiscontato@gmail.com</a>
-      <div class="hero-cta">
-        <a href="https://www.linkedin.com/in/arturmoises" target="_blank" rel="noopener" class="btn btn-line">LinkedIn</a>
-        <a href="https://github.com/arturmois" target="_blank" rel="noopener" class="btn btn-line">GitHub</a>
+      <div class="actions">
+        <a href="https://www.linkedin.com/in/arturmoises" target="_blank" rel="noopener" class="btn btn-soft">LinkedIn</a>
+        <a href="https://github.com/arturmois" target="_blank" rel="noopener" class="btn btn-soft">GitHub</a>
       </div>
     </div>
   </section>

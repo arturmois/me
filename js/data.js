@@ -9,8 +9,6 @@ const COPY = {
     heroTitle: 'Building software that scales.',
     heroSub: 'Software Engineer specialized in Backend and Full Stack, passionate about architecture, distributed systems and building scalable products.',
     ctaWork: 'View my work', ctaContact: 'Get in touch',
-    flowHint: 'The kind of system I work on: many channels, one inbox. Pick a channel to send something through.',
-    flowServices: 'Services', flowData: 'Data', flowInbox: 'Inbox', flowWaiting: 'Waiting',
     aboutTitle: 'I ship features end to end, from the data layer to the interface.',
     aboutP1: 'Backend-focused full-stack engineer with three years of professional experience. I work on a large omnichannel customer-service platform in production — WhatsApp, Telegram, web chat and telephony, with AI assistants, CRM and scheduling.',
     aboutP2: 'Day to day that means Node.js and Express services over MongoDB and Redis, REST API design, real-time flows over Socket.io, and a React 19 / Next.js App Router frontend. I trace and fix defects in long-running services and rework data access paths so they scale with the dataset rather than with the records loaded into memory.',
@@ -41,8 +39,6 @@ const COPY = {
     heroTitle: 'Construindo software que escala.',
     heroSub: 'Software Engineer especializado em Backend e Full Stack, apaixonado por arquitetura, sistemas distribuídos e construção de produtos escaláveis.',
     ctaWork: 'Ver projetos', ctaContact: 'Entrar em contato',
-    flowHint: 'O tipo de sistema em que trabalho: vários canais, um só atendimento. Escolha um canal para enviar algo.',
-    flowServices: 'Serviços', flowData: 'Dados', flowInbox: 'Atendimento', flowWaiting: 'Aguardando',
     aboutTitle: 'Entrego features de ponta a ponta, do banco de dados à interface.',
     aboutP1: 'Desenvolvedor full stack com foco em backend e três anos de experiência profissional. Trabalho em uma grande plataforma de atendimento omnichannel em produção — WhatsApp, Telegram, web chat e telefonia, com assistentes de IA, CRM e agendamentos.',
     aboutP2: 'No dia a dia isso significa serviços Node.js e Express sobre MongoDB e Redis, design de APIs REST, fluxos em tempo real com Socket.io e um frontend React 19 / Next.js App Router. Investigo e corrijo defeitos em serviços de longa execução e reescrevo caminhos de acesso a dados para que escalem com o tamanho do dataset, não com a quantidade de registros carregados em memória.',
@@ -269,14 +265,6 @@ const PRINCIPLES = {
     { name: 'Observabilidade', note: 'Logs e traces que tornam defeitos reproduzíveis.' }
   ]
 };
-
-// Hero diagram: one entry per channel, in the order the wires are drawn.
-const CHANNELS = [
-  { id: 'whatsapp', name: { EN: 'WhatsApp', PT: 'WhatsApp' }, event: { EN: 'New message', PT: 'Nova mensagem' } },
-  { id: 'telegram', name: { EN: 'Telegram', PT: 'Telegram' }, event: { EN: 'New message', PT: 'Nova mensagem' } },
-  { id: 'webchat', name: { EN: 'Web chat', PT: 'Web chat' }, event: { EN: 'Chat started', PT: 'Conversa iniciada' } },
-  { id: 'phone', name: { EN: 'Phone', PT: 'Telefone' }, event: { EN: 'Call transferred', PT: 'Ligação transferida' } }
-];
 
 const METRICS = { years: '3+', companies: '5', integrations: '5', technologies: '20+' };
 

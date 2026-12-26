@@ -43,96 +43,121 @@
     document.documentElement.lang = state.lang === 'PT' ? 'pt-BR' : 'en';
   }
 
-  // Hero diagram: one wire per channel, routed through the boxes in the HTML.
-  const SVG_NS = 'http://www.w3.org/2000/svg';
+  // Light beam: many threads squeezed through one bright point and out again.
+  // The threads are drawn once; only the sparks travelling on them move.
+  const THREADS = 150;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const delivered = new Set();
-  const wires = {};
 
-  function renderFlow(lang, t) {
-    const channels = $('#flow-channels');
-    const rows = $('#flow-rows');
-    channels.innerHTML = '';
-    rows.innerHTML = '';
-    CHANNELS.forEach((ch) => {
-      const style = `--wire:var(--wire-${ch.id})`;
-      const btn = el('button', { type: 'button', class: 'flow-channel', style, text: ch.name[lang] });
-      btn.addEventListener('click', () => {
-        // Announce deliveries only once the visitor starts sending.
-        rows.setAttribute('aria-live', 'polite');
-        send(ch);
+  function threadColor(t) {
+    const mix = (from, to, k) => from.map((v, i) => Math.round(v + (to[i] - v) * k));
+    return t < 0.5
+      ? mix([120, 130, 255], [230, 190, 225], t * 2)
+      : mix([230, 190, 225], [255, 130, 100], (t - 0.5) * 2);
+  }
+
+  function bezier(p, u) {
+    const q = 1 - u;
+    const k = [q * q * q, 3 * q * q * u, 3 * q * u * u, u * u * u];
+    return [0, 1].map((n) => p.reduce((sum, point, i) => sum + point[n] * k[i], 0));
+  }
+
+  function setupBeam(canvas, layout) {
+    const ctx = canvas.getContext('2d');
+    const backdrop = document.createElement('canvas');
+    let w = 0;
+    let h = 0;
+    let threads = [];
+    let frame = 0;
+    let visible = false;
+
+    function build() {
+      w = canvas.clientWidth;
+      h = canvas.clientHeight;
+      if (!w || !h) return;
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      [canvas, backdrop].forEach((c) => { c.width = w * ratio; c.height = h * ratio; });
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      const g = backdrop.getContext('2d');
+      g.setTransform(ratio, 0, 0, ratio, 0, 0);
+      g.globalCompositeOperation = 'lighter';
+      const { x0, fx, fy, top, spread, exit } = layout(w, h);
+
+      threads = Array.from({ length: THREADS }, (_, i) => {
+        const t = i / (THREADS - 1);
+        const s = t - 0.5;
+        const y0 = top + t * spread + Math.sin(t * 9) * 8;
+        const y1 = fy + s * exit;
+        const color = threadColor(t);
+        const rgba = (alpha) => `rgba(${color},${alpha})`;
+        const inward = [[x0, y0], [x0 + (fx - x0) * 0.58, y0], [fx - w * 0.14, fy + s * 18], [fx, fy + s * 26]];
+
+        const fade = g.createLinearGradient(x0, 0, w, 0);
+        const focus = (fx - x0) / (w - x0);
+        fade.addColorStop(0, rgba(0));
+        fade.addColorStop(focus * 0.5, rgba(0.15));
+        fade.addColorStop(focus * 0.93, rgba(0.42));
+        fade.addColorStop(focus + (1 - focus) * 0.5, rgba(0.28));
+        fade.addColorStop(1, rgba(0.1));
+        g.strokeStyle = fade;
+        g.lineWidth = 0.9;
+        g.beginPath();
+        g.moveTo(x0, y0);
+        g.bezierCurveTo(...inward[1], ...inward[2], ...inward[3]);
+        g.bezierCurveTo(fx + w * 0.1, fy + s * 34, fx + w * 0.14, y1, w + 20, y1 + Math.sin(t * 7) * 26);
+        g.stroke();
+        return { inward, color };
       });
-      channels.appendChild(btn);
-      const live = delivered.has(ch.id);
-      rows.appendChild(el('li', { class: 'flow-row' + (live ? ' is-live' : ''), id: 'row-' + ch.id, style }, [
-        el('span', { class: 'flow-row-name', text: ch.name[lang] }),
-        el('span', { class: 'flow-row-event', text: live ? ch.event[lang] : t.flowWaiting })
-      ]));
-    });
-    drawWires();
+
+      const glow = g.createRadialGradient(fx, fy, 0, fx, fy, Math.max(w * 0.2, 160));
+      glow.addColorStop(0, 'rgba(190,170,255,.4)');
+      glow.addColorStop(0.2, 'rgba(150,130,255,.13)');
+      glow.addColorStop(1, 'rgba(120,120,255,0)');
+      g.fillStyle = glow;
+      g.fillRect(0, 0, w, h);
+      draw(0);
+    }
+
+    function draw(time) {
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(backdrop, 0, 0, w, h);
+      ctx.globalCompositeOperation = 'lighter';
+      threads.forEach(({ inward, color }, i) => {
+        for (let j = 0; j < 2; j++) {
+          const u = (((i * 37 + j * 53) % 100) / 100 + time / 14000) % 1;
+          const [x, y] = bezier(inward, u);
+          ctx.fillStyle = `rgba(${color},${(0.15 + 0.75 * u).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(x, y, 1.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+      ctx.globalCompositeOperation = 'source-over';
+    }
+
+    function tick(time) {
+      draw(time);
+      frame = requestAnimationFrame(tick);
+    }
+
+    function update() {
+      cancelAnimationFrame(frame);
+      if (visible && !reducedMotion.matches) frame = requestAnimationFrame(tick);
+    }
+
+    new ResizeObserver(build).observe(canvas);
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); }).observe(canvas);
+    reducedMotion.addEventListener('change', update);
   }
 
-  function drawWires() {
-    const svg = $('#flow-wires');
-    const origin = $('#flow').getBoundingClientRect();
-    const box = (node) => {
-      const r = node.getBoundingClientRect();
-      return { l: r.left - origin.left, r: r.right - origin.left, t: r.top - origin.top, b: r.bottom - origin.top,
-        cx: (r.left + r.right) / 2 - origin.left, cy: (r.top + r.bottom) / 2 - origin.top };
-    };
-    const buttons = $$('.flow-channel').map(box);
-    const services = box($('#flow-services'));
-    const data = box($('#flow-data'));
-    const inbox = box($('.flow-inbox'));
-    const rows = $$('.flow-row').map(box);
-    const vertical = data.t >= services.b;
-
-    CHANNELS.forEach((ch, i) => {
-      const lane = (i - (CHANNELS.length - 1) / 2) * 14;
-      let d;
-      if (vertical) {
-        const x0 = buttons[i].cx;
-        const x = services.cx + lane;
-        const y0 = buttons[i].b;
-        const mid = (y0 + services.t) / 2;
-        const mid2 = (data.b + inbox.t) / 2;
-        d = `M${x0} ${y0} C${x0} ${mid} ${x} ${mid} ${x} ${services.t} V${data.b} C${x} ${mid2} ${x0} ${mid2} ${x0} ${inbox.t}`;
-      } else {
-        const y0 = buttons[i].cy;
-        const y = services.cy + lane;
-        const x0 = buttons[i].r;
-        const mid = (x0 + services.l) / 2;
-        const mid2 = (data.r + inbox.l) / 2;
-        const y1 = rows[i].cy;
-        d = `M${x0} ${y0} C${mid} ${y0} ${mid} ${y} ${services.l} ${y} H${data.r} C${mid2} ${y} ${mid2} ${y1} ${inbox.l} ${y1}`;
-      }
-      // Reuse the paths on redraw, so a resize never cuts a pulse short.
-      if (!wires[ch.id]) {
-        const path = (cls) => {
-          const p = document.createElementNS(SVG_NS, 'path');
-          p.setAttribute('class', cls);
-          return svg.appendChild(p);
-        };
-        wires[ch.id] = { wire: path('wire'), pulse: path('pulse') };
-        wires[ch.id].wire.style.stroke = `var(--wire-${ch.id})`;
-        wires[ch.id].pulse.setAttribute('pathLength', '1');
-      }
-      Object.values(wires[ch.id]).forEach((p) => p.setAttribute('d', d));
-    });
-  }
-
-  function deliver(ch) {
-    delivered.add(ch.id);
-    const row = $('#row-' + ch.id);
-    row.classList.add('is-live');
-    $('.flow-row-event', row).textContent = ch.event[state.lang];
-  }
-
-  function send(ch, delay = 0) {
-    if (reducedMotion.matches) { deliver(ch); return; }
-    wires[ch.id].pulse
-      .animate([{ strokeDashoffset: 0.06 }, { strokeDashoffset: -1 }], { duration: 1100, delay, easing: 'cubic-bezier(.45,0,.4,1)' })
-      .finished.then(() => deliver(ch), () => {});
+  function setupBeams() {
+    // On phones the beam has a fixed height that matches the hero's top padding,
+    // so the title never crosses the bright point.
+    setupBeam($('#hero-beam'), (w, h) => (w < 760
+      ? { x0: -20, fx: w * 0.62, fy: 156, top: -10, spread: 370, exit: 360 }
+      : { x0: w * 0.18, fx: w * 0.7, fy: h * 0.36, top: -h * 0.12, spread: h * 1.02, exit: h * 0.95 }));
+    setupBeam($('#contact-beam'), (w, h) => (w < 760
+      ? { x0: -20, fx: w * 0.75, fy: h * 0.84, top: h * 0.62, spread: h * 0.5, exit: h * 0.5 }
+      : { x0: w * 0.3, fx: w * 0.8, fy: h * 0.6, top: h * 0.12, spread: h * 1.05, exit: h * 1.3 }));
   }
 
   function renderMetrics(t) {
@@ -231,7 +256,7 @@
     });
   }
 
-  const LANG_COLORS = ['#4a63f0', '#f08a45', '#1fa878', '#e3b10e', '#8a93b3', '#d65a8a'];
+  const LANG_COLORS = ['#8c98ff', '#ff9672', '#d9a8e8', '#5f6bd6', '#ffd0b8', '#7a8099'];
 
   function renderGithub(lang, t) {
     const langs = $('#gh-languages');
@@ -293,7 +318,6 @@
     renderPairs('#eng-principles', PRINCIPLES[lang], 'name', 'note');
     renderStack(lang);
     renderGithub(lang, t);
-    renderFlow(lang, t);
   }
 
   function setupMenu() {
@@ -301,6 +325,7 @@
     const links = $('#nav-links');
     const toggle = (open) => {
       links.classList.toggle('is-open', open);
+      $('.site-header').classList.toggle('is-open', open);
       btn.setAttribute('aria-expanded', String(open));
     };
     btn.addEventListener('click', () => toggle(!links.classList.contains('is-open')));
@@ -318,8 +343,11 @@
     });
     setupMenu();
     render();
-    new ResizeObserver(drawWires).observe($('#flow'));
-    CHANNELS.forEach((ch, i) => send(ch, 500 + i * 260));
+    setupBeams();
+    const header = $('.site-header');
+    const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
     loadGithub();
   }
 

@@ -13,8 +13,8 @@
 
 .legal-title {
   font-size: clamp(30px, 5vw, 44px);
-  font-stretch: 112%;
-  letter-spacing: -.025em;
+  font-weight: 500;
+  letter-spacing: -.035em;
   line-height: 1.08;
   letter-spacing: -0.02em;
   margin: 10px 0 0;
@@ -95,10 +95,10 @@
 .legal ol { list-style: decimal; }
 .legal .legal-meta { margin: 14px 0 0; }
 .legal .legal-lead { margin: 26px 0 0; }
-.legal .legal-toc h2 { font-size: 18px; font-weight: 650; margin-bottom: 8px; }
+.legal .legal-toc h2 { font-size: 18px; font-weight: 500; margin-bottom: 8px; }
 .legal li { margin-bottom: 7px; }
 .legal a { color: var(--accent); }
-.legal a.legal-cta { color: #fff; }
+.legal a.legal-cta { color: var(--bg); }
 
 .legal-table-wrap { overflow-x: auto; margin: 0 0 18px; }
 .legal table {
@@ -145,12 +145,12 @@
   font-size: 15px;
   text-decoration: none;
   color: var(--bg);
-  background: var(--cobalt);
-  padding: 13px 20px;
-  border-radius: 8px;
+  background: #fff;
+  padding: 13px 22px;
+  border-radius: 99px;
   transition: background .18s;
 }
-.legal-cta:hover { background: var(--cobalt-deep); }
+.legal-cta:hover { background: #d5daff; }
 
 .legal-related {
   margin-top: 56px;
