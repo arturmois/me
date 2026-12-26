@@ -231,8 +231,10 @@
     const list = $('#proj-list');
     list.innerHTML = '';
     PROJECTS.forEach((p) => {
-      const side = p.url
-        ? el('a', { class: 'text-link', href: p.url, target: '_blank', rel: 'noopener', text: t.viewRepo, 'aria-label': `${t.viewRepo}: ${p.name}` })
+      const link = p.site || p.url;
+      const label = p.site ? t.visitSite : t.viewRepo;
+      const side = link
+        ? el('a', { class: 'text-link', href: link, target: '_blank', rel: 'noopener', text: label, 'aria-label': `${label}: ${p.name}` })
         : el('span', { text: p.visibility[lang] });
       list.appendChild(el('article', { class: 'project' }, [
         el('h3', { text: p.name }),
@@ -312,7 +314,7 @@
     $('#lang-btn').setAttribute('aria-label', t.langAria);
     renderMetrics(t);
     renderExperience(lang);
-    renderPairs('#dc-arch', DC_ARCH[lang], 'layer', 'value');
+    renderPairs('#featured-arch', FEATURED_ARCH[lang], 'layer', 'value');
     renderProjects(lang, t);
     renderLayers(lang);
     renderPairs('#eng-principles', PRINCIPLES[lang], 'name', 'note');

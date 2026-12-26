@@ -17,11 +17,10 @@ const COPY = {
     stackTitle: 'The tools I reach for, grouped by where they sit.',
     stackSub: 'Depth over breadth: the backend and data rows are where I spend most of my time.',
     expTitle: 'Five teams, one constant: production systems with real users.',
-    projTitle: 'Selected work — products, services and engineering studies.',
-    badgePrivate: 'Private repo',
-    viewRepo: 'View repository',
-    dcDesc: 'SaaS that lets drivers measure the real profitability of each ride instead of guessing from gross earnings.',
-    dcProblem: 'Ride-hailing apps report what a trip paid, not what it cost. Drivers need net margin per ride, per shift and per platform.',
+    projTitle: 'Real products, shipped to production.',
+    viewRepo: 'View repository', visitSite: 'Visit site',
+    featDesc: 'Personal assistant with AI that handles finances, calendar and day-to-day tasks in a single conversation.',
+    featProblem: 'You tell it what you spent or what you need to remember, by text or voice. It files the entry, puts it on the calendar and reminds you in time.',
     engTitle: 'Code is the output. The system is the work.',
     engSub: 'I design around explicit boundaries: business rules that do not know about HTTP, infrastructure that can be swapped, and data access that stays predictable as the dataset grows.',
     engFlowLabel: 'Request path', engPrinciplesLabel: 'Principles I build on',
@@ -47,11 +46,10 @@ const COPY = {
     stackTitle: 'As ferramentas que uso, agrupadas por camada.',
     stackSub: 'Profundidade antes de amplitude: backend e dados são onde passo a maior parte do tempo.',
     expTitle: 'Cinco times, uma constante: sistemas em produção com usuários reais.',
-    projTitle: 'Trabalhos selecionados — produtos, serviços e estudos de engenharia.',
-    badgePrivate: 'Repo privado',
-    viewRepo: 'Ver repositório',
-    dcDesc: 'SaaS que permite ao motorista medir a rentabilidade real de cada corrida em vez de estimar pelo valor bruto.',
-    dcProblem: 'Os aplicativos mostram quanto a viagem pagou, não quanto ela custou. O motorista precisa de margem líquida por corrida, por turno e por plataforma.',
+    projTitle: 'Produtos reais, que foram para produção.',
+    viewRepo: 'Ver repositório', visitSite: 'Visitar o site',
+    featDesc: 'Assistente pessoal com IA que resolve finanças, agenda e o dia a dia em uma conversa.',
+    featProblem: 'Você conta o que gastou ou o que precisa lembrar, por texto ou áudio. Ele registra, organiza na agenda e avisa na hora certa.',
     engTitle: 'Código é o resultado. O sistema é o trabalho.',
     engSub: 'Projeto em torno de fronteiras explícitas: regras de negócio que não conhecem HTTP, infraestrutura substituível e acesso a dados que permanece previsível conforme o dataset cresce.',
     engFlowLabel: 'Caminho da requisição', engPrinciplesLabel: 'Princípios que sigo',
@@ -178,50 +176,37 @@ const EXPERIENCE = [
   }
 ];
 
-const DC_ARCH = {
+const FEATURED_ARCH = {
   EN: [
-    { layer: 'Monorepo', value: 'Turborepo + pnpm workspaces' },
-    { layer: 'Web', value: 'Next.js App Router, shared UI package' },
-    { layer: 'API', value: 'Fastify with end-to-end typed oRPC contracts' },
-    { layer: 'Domain', value: 'api / auth / db packages, isolated business logic' },
-    { layer: 'Data', value: 'Prisma over PostgreSQL' },
-    { layer: 'Runtime', value: 'Docker Compose, Biome, Vitest' }
+    { layer: 'Web', value: 'React and Vite, designed for mobile first' },
+    { layer: 'API', value: 'Fastify with TypeScript' },
+    { layer: 'Data', value: 'PostgreSQL with Drizzle' },
+    { layer: 'Jobs', value: 'pg-boss queues for reminders and notices' },
+    { layer: 'Access', value: 'Better Auth with Google sign-in' },
+    { layer: 'Runtime', value: 'Docker, with a deploy for each tagged version' }
   ],
   PT: [
-    { layer: 'Monorepo', value: 'Turborepo + pnpm workspaces' },
-    { layer: 'Web', value: 'Next.js App Router, pacote de UI compartilhado' },
-    { layer: 'API', value: 'Fastify com contratos oRPC tipados ponta a ponta' },
-    { layer: 'Domínio', value: 'pacotes api / auth / db, lógica de negócio isolada' },
-    { layer: 'Dados', value: 'Prisma sobre PostgreSQL' },
-    { layer: 'Runtime', value: 'Docker Compose, Biome, Vitest' }
+    { layer: 'Web', value: 'React e Vite, pensado primeiro para o celular' },
+    { layer: 'API', value: 'Fastify com TypeScript' },
+    { layer: 'Dados', value: 'PostgreSQL com Drizzle' },
+    { layer: 'Filas', value: 'pg-boss para lembretes e avisos' },
+    { layer: 'Acesso', value: 'Better Auth com login do Google' },
+    { layer: 'Runtime', value: 'Docker, com deploy a cada versão marcada' }
   ]
 };
 
+// Only projects that reached production, newest first. The newest one is the
+// featured panel in index.html; the others follow here.
 const PROJECTS = [
-  { name: 'Arremata AI', url: '', visibility: { EN: 'Private', PT: 'Privado' },
-    desc: { EN: 'Search over public auction property listings, with collection and ranking of new lots as they are published.', PT: 'Busca em anúncios de imóveis de leilão público, com coleta e ranqueamento de novos lotes conforme são publicados.' },
-    tech: ['TypeScript', 'Node.js', 'Next.js', 'PostgreSQL'] },
-  { name: 'Chat', url: 'https://github.com/arturmois/chat-react', visibility: { EN: 'Public', PT: 'Público' },
-    desc: { EN: 'Real-time chat interface over WebSockets — rooms, presence and message streams on a React client.', PT: 'Interface de chat em tempo real sobre WebSockets — salas, presença e streams de mensagens em um cliente React.' },
-    tech: ['React', 'TypeScript', 'Socket.io'] },
-  { name: 'AWS Microservices', url: 'https://github.com/arturmois/aws-microservices', visibility: { EN: 'Public', PT: 'Público' },
-    desc: { EN: 'Service decomposition study on AWS managed infrastructure: independent deploys, queues between services and infrastructure as code.', PT: 'Estudo de decomposição em serviços sobre infraestrutura gerenciada da AWS: deploys independentes, filas entre serviços e infraestrutura como código.' },
-    tech: ['Node.js', 'AWS', 'IaC'] },
-  { name: 'Cinema Microservice', url: 'https://github.com/arturmois/cinema-microservice', visibility: { EN: 'Public', PT: 'Público' },
-    desc: { EN: 'Booking API split into independent services — catalog, showtimes and payment — communicating over HTTP contracts.', PT: 'API de reservas dividida em serviços independentes — catálogo, sessões e pagamento — comunicando-se por contratos HTTP.' },
-    tech: ['Node.js', 'MongoDB', 'Docker'] },
-  { name: 'Turborepo Template', url: 'https://github.com/arturmois/turborepo-template', visibility: { EN: 'Public', PT: 'Público' },
-    desc: { EN: 'Monorepo starting point: pnpm workspaces, shared TypeScript and lint config, typed packages wired for incremental builds.', PT: 'Ponto de partida para monorepo: pnpm workspaces, configuração compartilhada de TypeScript e lint, pacotes tipados prontos para builds incrementais.' },
-    tech: ['TypeScript', 'Turborepo', 'pnpm'] },
-  { name: 'CryptoHodler', url: 'https://github.com/arturmois/cryptohodler', visibility: { EN: 'Public', PT: 'Público' },
-    desc: { EN: 'Multicoin trading bot for Binance: strategy execution against the exchange API with position tracking.', PT: 'Bot de trading multimoeda para a Binance: execução de estratégia contra a API da exchange com acompanhamento de posições.' },
-    tech: ['Node.js', 'Binance API'] },
-  { name: 'Firebird Integration', url: 'https://github.com/arturmois/firebird-app', visibility: { EN: 'Public', PT: 'Público' },
-    desc: { EN: 'Integration layer that exposes legacy Firebird databases through a modern API surface.', PT: 'Camada de integração que expõe bancos Firebird legados através de uma API moderna.' },
-    tech: ['Node.js', 'Firebird'] },
-  { name: 'Bora Treinar', url: '', visibility: { EN: 'Private · WIP', PT: 'Privado · WIP' },
-    desc: { EN: 'Work in progress — description to be added.', PT: 'Em desenvolvimento — descrição a ser adicionada.' },
-    tech: ['TypeScript'] }
+  { name: 'Bens360', site: 'https://bens360.com.br', visibility: { EN: 'Private', PT: 'Privado' },
+    desc: { EN: 'AI customer-service agent that answers on Instagram, Messenger, WhatsApp and web chat, books appointments and hands over to the team when needed.', PT: 'Atendente com IA que responde no Instagram, Messenger, WhatsApp e chat do site, agenda horários e passa a conversa para a equipe quando precisa.' },
+    tech: ['TypeScript', 'Fastify', 'React', 'PostgreSQL', 'Drizzle'] },
+  { name: 'AIM Broker', visibility: { EN: 'Private', PT: 'Privado' },
+    desc: { EN: 'Multi-tenant WhatsApp Business broker: connects accounts through Meta and exposes messaging over an HTTP API and signed webhooks.', PT: 'Broker multi-tenant de WhatsApp Business: conecta contas pela Meta e oferece as mensagens por API HTTP e webhooks assinados.' },
+    tech: ['TypeScript', 'Fastify', 'PostgreSQL', 'Prisma', 'Redis', 'BullMQ'] },
+  { name: 'Bens Seguros', url: 'https://github.com/arturmois/bens-seguros', visibility: { EN: 'Public', PT: 'Público' },
+    desc: { EN: 'Management system for insurance brokers: clients, proposals on a kanban board and WhatsApp service in one place.', PT: 'Sistema de gestão para corretoras de seguros: clientes, propostas em kanban e atendimento por WhatsApp no mesmo lugar.' },
+    tech: ['TypeScript', 'Next.js', 'Fastify', 'PostgreSQL', 'Prisma', 'Redis', 'BullMQ'] }
 ];
 
 const LAYERS = {
