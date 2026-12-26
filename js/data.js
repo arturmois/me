@@ -1,16 +1,14 @@
-// Content for the Artur Moisés portfolio, ported from the Claude Design
-// export (Portfolio.dc.html). Kept as plain data so main.js can render it
-// for either language without a templating runtime.
+// Site content in both languages. Plain data: main.js renders it.
 
 const COPY = {
   EN: {
-    langLabel: 'EN / PT', navAbout: 'About', navStack: 'Stack', navExperience: 'Experience',
+    langLabel: 'PT', langAria: 'Mudar para português', menu: 'Menu',
+    navAbout: 'About', navStack: 'Stack', navExperience: 'Experience',
     navProjects: 'Projects', navEngineering: 'Engineering', navContact: 'Contact',
-    heroAvailable: 'Open to opportunities',
-    heroTitleA: 'Building software', heroTitleB: 'that scales.',
+    heroAvailable: 'Based in Chapecó, Brazil. Open to opportunities.',
+    heroTitle: 'Building software that scales.',
     heroSub: 'Software Engineer specialized in Backend and Full Stack, passionate about architecture, distributed systems and building scalable products.',
     ctaWork: 'View my work', ctaContact: 'Get in touch',
-    chipUptime: 'Experience', chipStack: 'Core stack', chipLocation: 'Based in',
     aboutTitle: 'I ship features end to end, from the data layer to the interface.',
     aboutP1: 'Backend-focused full-stack engineer with three years of professional experience. I work on a large omnichannel customer-service platform in production — WhatsApp, Telegram, web chat and telephony, with AI assistants, CRM and scheduling.',
     aboutP2: 'Day to day that means Node.js and Express services over MongoDB and Redis, REST API design, real-time flows over Socket.io, and a React 19 / Next.js App Router frontend. I trace and fix defects in long-running services and rework data access paths so they scale with the dataset rather than with the records loaded into memory.',
@@ -19,29 +17,28 @@ const COPY = {
     stackTitle: 'The tools I reach for, grouped by where they sit.',
     stackSub: 'Depth over breadth: the backend and data rows are where I spend most of my time.',
     expTitle: 'Five teams, one constant: production systems with real users.',
-    badgeCurrent: 'Current',
     projTitle: 'Selected work — products, services and engineering studies.',
-    badgeFeatured: 'Featured', badgePrivate: 'Private repo',
-    labelProblem: 'Problem', labelArchitecture: 'Architecture', viewRepo: 'View repository',
+    badgePrivate: 'Private repo',
+    viewRepo: 'View repository',
     dcDesc: 'SaaS that lets drivers measure the real profitability of each ride instead of guessing from gross earnings.',
     dcProblem: 'Ride-hailing apps report what a trip paid, not what it cost. Drivers need net margin per ride, per shift and per platform.',
     engTitle: 'Code is the output. The system is the work.',
     engSub: 'I design around explicit boundaries: business rules that do not know about HTTP, infrastructure that can be swapped, and data access that stays predictable as the dataset grows.',
     engFlowLabel: 'Request path', engPrinciplesLabel: 'Principles I build on',
     ghTitle: 'Public activity, pulled live from the GitHub API.',
-    ghLanguages: 'Languages by repository', ghRecent: 'Recently updated',
-    ghReposLabel: 'Public repos', ghFollowersLabel: 'Followers', ghFollowingLabel: 'Following',
+    ghLanguages: 'Languages by repository', ghRecent: 'Recently updated', ghLoading: 'Loading from GitHub…',
+    ghError: 'GitHub did not respond. The full list is on my profile.', ghProfile: 'See my GitHub profile',
     contactTitle: "Let's build something great.",
     contactSub: 'Open to backend and full-stack roles, and happy to talk architecture with anyone building something complex.'
   },
   PT: {
-    langLabel: 'PT / EN', navAbout: 'Sobre', navStack: 'Stack', navExperience: 'Experiência',
+    langLabel: 'EN', langAria: 'Switch to English', menu: 'Menu',
+    navAbout: 'Sobre', navStack: 'Stack', navExperience: 'Experiência',
     navProjects: 'Projetos', navEngineering: 'Engenharia', navContact: 'Contato',
-    heroAvailable: 'Aberto a oportunidades',
-    heroTitleA: 'Construindo software', heroTitleB: 'que escala.',
+    heroAvailable: 'Em Chapecó, SC. Aberto a oportunidades.',
+    heroTitle: 'Construindo software que escala.',
     heroSub: 'Software Engineer especializado em Backend e Full Stack, apaixonado por arquitetura, sistemas distribuídos e construção de produtos escaláveis.',
     ctaWork: 'Ver projetos', ctaContact: 'Entrar em contato',
-    chipUptime: 'Experiência', chipStack: 'Stack principal', chipLocation: 'Base',
     aboutTitle: 'Entrego features de ponta a ponta, do banco de dados à interface.',
     aboutP1: 'Desenvolvedor full stack com foco em backend e três anos de experiência profissional. Trabalho em uma grande plataforma de atendimento omnichannel em produção — WhatsApp, Telegram, web chat e telefonia, com assistentes de IA, CRM e agendamentos.',
     aboutP2: 'No dia a dia isso significa serviços Node.js e Express sobre MongoDB e Redis, design de APIs REST, fluxos em tempo real com Socket.io e um frontend React 19 / Next.js App Router. Investigo e corrijo defeitos em serviços de longa execução e reescrevo caminhos de acesso a dados para que escalem com o tamanho do dataset, não com a quantidade de registros carregados em memória.',
@@ -50,18 +47,17 @@ const COPY = {
     stackTitle: 'As ferramentas que uso, agrupadas por camada.',
     stackSub: 'Profundidade antes de amplitude: backend e dados são onde passo a maior parte do tempo.',
     expTitle: 'Cinco times, uma constante: sistemas em produção com usuários reais.',
-    badgeCurrent: 'Atual',
     projTitle: 'Trabalhos selecionados — produtos, serviços e estudos de engenharia.',
-    badgeFeatured: 'Destaque', badgePrivate: 'Repo privado',
-    labelProblem: 'Problema', labelArchitecture: 'Arquitetura', viewRepo: 'Ver repositório',
+    badgePrivate: 'Repo privado',
+    viewRepo: 'Ver repositório',
     dcDesc: 'SaaS que permite ao motorista medir a rentabilidade real de cada corrida em vez de estimar pelo valor bruto.',
     dcProblem: 'Os aplicativos mostram quanto a viagem pagou, não quanto ela custou. O motorista precisa de margem líquida por corrida, por turno e por plataforma.',
     engTitle: 'Código é o resultado. O sistema é o trabalho.',
     engSub: 'Projeto em torno de fronteiras explícitas: regras de negócio que não conhecem HTTP, infraestrutura substituível e acesso a dados que permanece previsível conforme o dataset cresce.',
     engFlowLabel: 'Caminho da requisição', engPrinciplesLabel: 'Princípios que sigo',
     ghTitle: 'Atividade pública, direto da API do GitHub.',
-    ghLanguages: 'Linguagens por repositório', ghRecent: 'Atualizados recentemente',
-    ghReposLabel: 'Repos públicos', ghFollowersLabel: 'Seguidores', ghFollowingLabel: 'Seguindo',
+    ghLanguages: 'Linguagens por repositório', ghRecent: 'Atualizados recentemente', ghLoading: 'Carregando do GitHub…',
+    ghError: 'O GitHub não respondeu. A lista completa está no meu perfil.', ghProfile: 'Ver meu perfil no GitHub',
     contactTitle: 'Vamos construir algo bom.',
     contactSub: 'Aberto a vagas de backend e full stack, e sempre disponível para conversar sobre arquitetura com quem constrói sistemas complexos.'
   }
@@ -86,7 +82,7 @@ const STACK = {
 
 const EXPERIENCE = [
   {
-    company: 'IXC Soft · Opa! Suite', current: true,
+    company: 'IXC Soft · Opa! Suite', current: true, start: '2025-11', end: null,
     role: { EN: 'Software Engineer', PT: 'Software Engineer' },
     period: { EN: 'Nov 2025 — Present', PT: 'Nov 2025 — Atual' },
     place: 'Chapecó, SC',
@@ -109,7 +105,7 @@ const EXPERIENCE = [
     tech: ['Node.js', 'Express', 'MongoDB', 'Redis', 'Socket.io', 'Asterisk (AMI/AGI)', 'Next.js', 'React 19', 'TypeScript', 'React Query', 'Vitest', 'Docker']
   },
   {
-    company: 'ServeSoft Sistemas', current: false,
+    company: 'ServeSoft Sistemas', current: false, start: '2024-05', end: '2025-10',
     role: { EN: 'Software Developer', PT: 'Software Developer' },
     period: { EN: 'May 2024 — Oct 2025', PT: 'Mai 2024 — Out 2025' },
     place: 'Campina Grande, PB',
@@ -128,7 +124,7 @@ const EXPERIENCE = [
     tech: ['Java', 'Node.js', 'Dart', 'REST APIs', 'Automated testing']
   },
   {
-    company: 'eCondos', current: false,
+    company: 'eCondos', current: false, start: '2025-07', end: '2025-09',
     role: { EN: 'Full-stack Developer', PT: 'Desenvolvedor Full Stack' },
     period: { EN: 'Jul 2025 — Sep 2025', PT: 'Jul 2025 — Set 2025' },
     place: 'Campina Grande, PB',
@@ -145,7 +141,7 @@ const EXPERIENCE = [
     tech: ['JavaScript', 'Node.js', 'React', 'REST APIs']
   },
   {
-    company: 'Healz', current: false,
+    company: 'Healz', current: false, start: '2025-04', end: '2025-06',
     role: { EN: 'Backend Developer / Backend Product Owner', PT: 'Backend Developer / Backend Product Owner' },
     period: { EN: 'Apr 2025 — Jun 2025', PT: 'Abr 2025 — Jun 2025' },
     place: 'Remote',
@@ -164,7 +160,7 @@ const EXPERIENCE = [
     tech: ['Node.js', 'PostgreSQL', 'REST APIs', 'Modular architecture']
   },
   {
-    company: 'Akasoft Tecnologia', current: false,
+    company: 'Akasoft Tecnologia', current: false, start: '2023-12', end: '2024-05',
     role: { EN: 'Full-stack Developer', PT: 'Desenvolvedor Full Stack' },
     period: { EN: 'Dec 2023 — May 2024', PT: 'Dez 2023 — Mai 2024' },
     place: 'Campina Grande, PB',
@@ -181,8 +177,6 @@ const EXPERIENCE = [
     tech: ['JavaScript', 'Node.js', 'React']
   }
 ];
-
-const DC_STACK = ['TypeScript', 'Next.js', 'Fastify', 'oRPC', 'PostgreSQL', 'Prisma', 'Better-Auth', 'Turborepo', 'pnpm', 'Docker'];
 
 const DC_ARCH = {
   EN: [

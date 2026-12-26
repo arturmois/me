@@ -43,289 +43,311 @@
     document.documentElement.lang = state.lang === 'PT' ? 'pt-BR' : 'en';
   }
 
-  // — hero terminal JSON block —
-  function renderTerminal() {
-    const body = $('#terminal-body');
-    if (!body) return;
-    body.innerHTML = '';
-    body.append(
-      el('span', { class: 'p1', text: '$' }), document.createTextNode(' whoami --json\n'),
-      el('span', { class: 'p2', text: '{' }), document.createTextNode('\n'),
-      document.createTextNode('  '), el('span', { class: 'p3', text: '"role"' }), document.createTextNode(': "Software Engineer",\n'),
-      document.createTextNode('  '), el('span', { class: 'p3', text: '"focus"' }), document.createTextNode(': ["backend", "full-stack"],\n'),
-      document.createTextNode('  '), el('span', { class: 'p3', text: '"runtime"' }), document.createTextNode(': ["node", "typescript"],\n'),
-      document.createTextNode('  '), el('span', { class: 'p3', text: '"data"' }), document.createTextNode(': ["mongodb", "postgres", "redis"],\n'),
-      document.createTextNode('  '), el('span', { class: 'p3', text: '"realtime"' }), document.createTextNode(': ["socket.io", "asterisk"],\n'),
-      document.createTextNode('  '), el('span', { class: 'p3', text: '"studying"' }), document.createTextNode(': ["ddd", "distributed-systems"]\n'),
-      el('span', { class: 'p2', text: '}' }), document.createTextNode('\n'),
-      el('span', { class: 'p1', text: '$ ' }), el('span', { class: 'terminal-cursor' })
-    );
+  // Light beam: many threads squeezed through one bright point and out again.
+  // The threads are drawn once; only the sparks travelling on them move.
+  const THREADS = 150;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function threadColor(t) {
+    const mix = (from, to, k) => from.map((v, i) => Math.round(v + (to[i] - v) * k));
+    return t < 0.5
+      ? mix([120, 130, 255], [230, 190, 225], t * 2)
+      : mix([230, 190, 225], [255, 130, 100], (t - 0.5) * 2);
   }
 
-  // — stack section —
+  function bezier(p, u) {
+    const q = 1 - u;
+    const k = [q * q * q, 3 * q * q * u, 3 * q * u * u, u * u * u];
+    return [0, 1].map((n) => p.reduce((sum, point, i) => sum + point[n] * k[i], 0));
+  }
+
+  function setupBeam(canvas, layout) {
+    const ctx = canvas.getContext('2d');
+    const backdrop = document.createElement('canvas');
+    let w = 0;
+    let h = 0;
+    let threads = [];
+    let frame = 0;
+    let visible = false;
+
+    function build() {
+      w = canvas.clientWidth;
+      h = canvas.clientHeight;
+      if (!w || !h) return;
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      [canvas, backdrop].forEach((c) => { c.width = w * ratio; c.height = h * ratio; });
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      const g = backdrop.getContext('2d');
+      g.setTransform(ratio, 0, 0, ratio, 0, 0);
+      g.globalCompositeOperation = 'lighter';
+      const { x0, fx, fy, top, spread, exit } = layout(w, h);
+
+      threads = Array.from({ length: THREADS }, (_, i) => {
+        const t = i / (THREADS - 1);
+        const s = t - 0.5;
+        const y0 = top + t * spread + Math.sin(t * 9) * 8;
+        const y1 = fy + s * exit;
+        const color = threadColor(t);
+        const rgba = (alpha) => `rgba(${color},${alpha})`;
+        const inward = [[x0, y0], [x0 + (fx - x0) * 0.58, y0], [fx - w * 0.14, fy + s * 18], [fx, fy + s * 26]];
+
+        const fade = g.createLinearGradient(x0, 0, w, 0);
+        const focus = (fx - x0) / (w - x0);
+        fade.addColorStop(0, rgba(0));
+        fade.addColorStop(focus * 0.5, rgba(0.15));
+        fade.addColorStop(focus * 0.93, rgba(0.42));
+        fade.addColorStop(focus + (1 - focus) * 0.5, rgba(0.28));
+        fade.addColorStop(1, rgba(0.1));
+        g.strokeStyle = fade;
+        g.lineWidth = 0.9;
+        g.beginPath();
+        g.moveTo(x0, y0);
+        g.bezierCurveTo(...inward[1], ...inward[2], ...inward[3]);
+        g.bezierCurveTo(fx + w * 0.1, fy + s * 34, fx + w * 0.14, y1, w + 20, y1 + Math.sin(t * 7) * 26);
+        g.stroke();
+        return { inward, color };
+      });
+
+      const glow = g.createRadialGradient(fx, fy, 0, fx, fy, Math.max(w * 0.2, 160));
+      glow.addColorStop(0, 'rgba(190,170,255,.4)');
+      glow.addColorStop(0.2, 'rgba(150,130,255,.13)');
+      glow.addColorStop(1, 'rgba(120,120,255,0)');
+      g.fillStyle = glow;
+      g.fillRect(0, 0, w, h);
+      draw(0);
+    }
+
+    function draw(time) {
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(backdrop, 0, 0, w, h);
+      ctx.globalCompositeOperation = 'lighter';
+      threads.forEach(({ inward, color }, i) => {
+        for (let j = 0; j < 2; j++) {
+          const u = (((i * 37 + j * 53) % 100) / 100 + time / 14000) % 1;
+          const [x, y] = bezier(inward, u);
+          ctx.fillStyle = `rgba(${color},${(0.15 + 0.75 * u).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(x, y, 1.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+      ctx.globalCompositeOperation = 'source-over';
+    }
+
+    function tick(time) {
+      draw(time);
+      frame = requestAnimationFrame(tick);
+    }
+
+    function update() {
+      cancelAnimationFrame(frame);
+      if (visible && !reducedMotion.matches) frame = requestAnimationFrame(tick);
+    }
+
+    new ResizeObserver(build).observe(canvas);
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); }).observe(canvas);
+    reducedMotion.addEventListener('change', update);
+  }
+
+  function setupBeams() {
+    // On phones the beam has a fixed height that matches the hero's top padding,
+    // so the title never crosses the bright point.
+    setupBeam($('#hero-beam'), (w, h) => (w < 760
+      ? { x0: -20, fx: w * 0.62, fy: 156, top: -10, spread: 370, exit: 360 }
+      : { x0: w * 0.18, fx: w * 0.7, fy: h * 0.36, top: -h * 0.12, spread: h * 1.02, exit: h * 0.95 }));
+    setupBeam($('#contact-beam'), (w, h) => (w < 760
+      ? { x0: -20, fx: w * 0.75, fy: h * 0.84, top: h * 0.62, spread: h * 0.5, exit: h * 0.5 }
+      : { x0: w * 0.3, fx: w * 0.8, fy: h * 0.6, top: h * 0.12, spread: h * 1.05, exit: h * 1.3 }));
+  }
+
+  function renderMetrics(t) {
+    const box = $('#metrics');
+    box.innerHTML = '';
+    [['years', t.metricYears], ['companies', t.metricCompanies], ['integrations', t.metricIntegrations], ['technologies', t.metricTechnologies]]
+      .forEach(([key, label]) => box.appendChild(pair(label.toLowerCase().replace('erp', 'ERP'), METRICS[key])));
+  }
+
+  function pair(term, detail) {
+    return el('div', {}, [el('dt', { text: term }), el('dd', { text: detail })]);
+  }
+
+  function renderPairs(sel, items, term, detail) {
+    const box = $(sel);
+    box.innerHTML = '';
+    items.forEach((item) => box.appendChild(pair(item[term], item[detail])));
+  }
+
   function renderStack(lang) {
-    const grid = $('#stack-grid');
-    grid.innerHTML = '';
+    const box = $('#stack-list');
+    box.innerHTML = '';
     STACK[lang].forEach((group) => {
-      const list = el('ul', { class: 'stack-list' },
-        group.items.map((item) => el('li', {}, [el('span', { class: 'stack-item', text: item })])));
-      grid.appendChild(el('div', { class: 'stack-group' }, [
-        el('div', { class: 'stack-group-head' }, [
-          el('span', { class: 'stack-dot' }),
-          el('h3', { class: 'stack-group-title', text: group.name })
-        ]),
-        list
+      box.appendChild(el('div', {}, [
+        el('dt', { text: group.name }),
+        el('dd', {}, [el('ul', {}, group.items.map((item) => el('li', { text: item })))])
       ]));
     });
   }
 
-  // — experience section —
-  function renderExperience(lang, t) {
+  // Months since year 0, so job spans can be placed on one shared scale.
+  const monthIndex = (ym) => { const [y, m] = ym.split('-').map(Number); return y * 12 + m - 1; };
+
+  function renderExperience(lang) {
     const list = $('#exp-list');
+    const open = $$('details', list).map((d) => d.open);
     list.innerHTML = '';
-    EXPERIENCE.forEach((job) => {
-      const head = el('div', { class: 'exp-head' }, [
-        el('h3', { class: 'exp-company', text: job.company })
-      ]);
-      if (job.current) {
-        head.appendChild(el('span', { class: 'exp-badge-current', text: t.badgeCurrent }));
-      }
-      const points = el('ul', { class: 'exp-points' },
-        job.points[lang].map((point) => el('li', { class: 'exp-point' }, [
-          el('span', { class: 'exp-point-dot' }), el('span', { text: point })
-        ])));
-      const tech = el('div', { class: 'exp-tech' },
-        job.tech.map((tc) => el('span', { class: 'exp-tech-tag', text: tc })));
-      const article = el('article', { class: 'exp-item', 'data-reveal': '1' }, [
-        el('div', {}, [
-          head,
-          el('p', { class: 'exp-role', text: job.role[lang] }),
-          el('p', { class: 'exp-period', text: job.period[lang] }),
-          el('p', { class: 'exp-place', text: job.place })
+    const now = new Date();
+    const last = now.getFullYear() * 12 + now.getMonth() + 1;
+    const first = Math.min(...EXPERIENCE.map((job) => monthIndex(job.start)));
+    const pct = (months) => ((months / (last - first)) * 100).toFixed(2) + '%';
+
+    EXPERIENCE.forEach((job, i) => {
+      const start = monthIndex(job.start);
+      const end = job.end ? monthIndex(job.end) + 1 : last;
+      const details = el('details', { class: 'job' + (job.current ? ' is-current' : '') }, [
+        el('summary', {}, [
+          el('div', {}, [
+            el('h3', { class: 'job-company', text: job.company }),
+            el('p', { class: 'job-role', text: job.role[lang] })
+          ]),
+          el('div', { class: 'job-when' }, [
+            el('div', { class: 'job-track', 'aria-hidden': 'true' }, [
+              el('span', { class: 'job-span', style: `left:${pct(start - first)};width:${pct(end - start)}` })
+            ]),
+            el('p', { class: 'job-dates', text: `${job.period[lang]}, ${job.place}` }),
+            el('span', { class: 'job-toggle', 'aria-hidden': 'true' })
+          ])
         ]),
-        el('div', {}, [points, tech])
+        el('div', { class: 'job-body' }, [
+          el('ul', {}, job.points[lang].map((point) => el('li', { text: point }))),
+          el('p', { class: 'tech', text: job.tech.join(', ') })
+        ])
       ]);
-      list.appendChild(article);
+      details.open = open.length ? open[i] : job.current;
+      list.appendChild(details);
     });
-  }
-
-  // — projects section —
-  function renderDcArch(lang) {
-    const box = $('#dc-arch');
-    box.innerHTML = '';
-    DC_ARCH[lang].forEach((row) => {
-      box.appendChild(el('div', { class: 'proj-arch-row' }, [
-        el('span', { class: 'proj-arch-layer', text: row.layer }),
-        el('span', { class: 'proj-arch-value', text: row.value })
-      ]));
-    });
-  }
-
-  function renderDcStack() {
-    const box = $('#dc-stack');
-    box.innerHTML = '';
-    DC_STACK.forEach((tc) => box.appendChild(el('span', { class: 'proj-tech-tag', text: tc })));
   }
 
   function renderProjects(lang, t) {
-    const grid = $('#proj-grid');
-    grid.innerHTML = '';
+    const list = $('#proj-list');
+    list.innerHTML = '';
     PROJECTS.forEach((p) => {
-      const head = el('div', { class: 'proj-card-head' }, [
-        el('h3', { class: 'proj-card-title', text: p.name }),
-        el('span', { class: 'proj-visibility', text: p.visibility[lang] })
-      ]);
-      const tech = el('div', { class: 'proj-card-tech' },
-        p.tech.map((tc) => el('span', { text: tc })));
-      const children = [head, el('p', { class: 'proj-card-desc', text: p.desc[lang] }), tech];
-      if (p.url) {
-        children.push(el('a', { class: 'proj-card-link', href: p.url, target: '_blank', rel: 'noopener', text: t.viewRepo + ' →' }));
-      }
-      grid.appendChild(el('article', { class: 'proj-card', 'data-reveal': '1' }, children));
+      const side = p.url
+        ? el('a', { class: 'text-link', href: p.url, target: '_blank', rel: 'noopener', text: t.viewRepo, 'aria-label': `${t.viewRepo}: ${p.name}` })
+        : el('span', { text: p.visibility[lang] });
+      list.appendChild(el('article', { class: 'project' }, [
+        el('h3', { text: p.name }),
+        el('div', {}, [
+          el('p', { text: p.desc[lang] }),
+          el('p', { class: 'project-tech', text: p.tech.join(', ') })
+        ]),
+        el('div', { class: 'project-side' }, [side])
+      ]));
     });
   }
 
-  // — engineering section —
   function renderLayers(lang) {
-    const box = $('#eng-layers');
-    box.innerHTML = '';
-    const layers = LAYERS[lang];
-    layers.forEach((layer, i) => {
-      box.appendChild(el('div', { class: 'eng-layer' }, [
-        el('span', { class: 'eng-layer-name', text: layer.name }),
-        el('span', { class: 'eng-layer-note', text: layer.note })
-      ]));
-      if (i < layers.length - 1) {
-        box.appendChild(el('div', { class: 'eng-arrow' }, [el('span', { text: '↓' })]));
-      }
-    });
-  }
-
-  function renderPrinciples(lang) {
-    const grid = $('#eng-principles');
-    grid.innerHTML = '';
-    PRINCIPLES[lang].forEach((pr) => {
-      grid.appendChild(el('div', { class: 'eng-principle' }, [
-        el('p', { class: 'eng-principle-name', text: pr.name }),
-        el('p', { class: 'eng-principle-note', text: pr.note })
+    const list = $('#eng-layers');
+    list.innerHTML = '';
+    LAYERS[lang].forEach((layer) => {
+      list.appendChild(el('li', {}, [
+        el('span', { class: 'layer-name', text: layer.name }),
+        el('span', { class: 'layer-note', text: layer.note.split(' · ').join(', ') })
       ]));
     });
   }
 
-  // — github section —
-  function ghDerived(lang, t) {
-    const gh = state.gh;
-    const dash = state.ghError ? '—' : '···';
-    if (!gh) {
-      return {
-        stats: [
-          { value: dash, label: t.ghReposLabel },
-          { value: dash, label: 'Stars' },
-          { value: dash, label: t.ghFollowersLabel },
-          { value: dash, label: t.ghFollowingLabel }
-        ],
-        languages: [], repos: []
-      };
-    }
-    const repos = gh.repos.filter((r) => !r.fork);
-    const stars = repos.reduce((a, r) => a + (r.stargazers_count || 0), 0);
-    const counts = {};
-    repos.forEach((r) => { if (r.language) counts[r.language] = (counts[r.language] || 0) + 1; });
-    const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 6);
-    const max = top.length ? top[0][1] : 1;
-    const fmt = (d) => new Date(d).toLocaleDateString(lang === 'PT' ? 'pt-BR' : 'en-GB', { day: '2-digit', month: 'short' });
-    return {
-      stats: [
-        { value: String(gh.user.public_repos ?? '—'), label: t.ghReposLabel },
-        { value: String(stars), label: 'Stars' },
-        { value: String(gh.user.followers ?? '—'), label: t.ghFollowersLabel },
-        { value: String(gh.user.following ?? '—'), label: t.ghFollowingLabel }
-      ],
-      languages: top.map(([name, count]) => ({ name, count: String(count), width: Math.round((count / max) * 100) + '%' })),
-      repos: repos.slice(0, 7).map((r) => ({
-        name: r.name,
-        url: r.html_url,
-        meta: [r.language, fmt(r.pushed_at || r.updated_at)].filter(Boolean).join(' · ')
-      }))
-    };
-  }
+  const LANG_COLORS = ['#8c98ff', '#ff9672', '#d9a8e8', '#5f6bd6', '#ffd0b8', '#7a8099'];
 
   function renderGithub(lang, t) {
-    const data = ghDerived(lang, t);
+    const langs = $('#gh-languages');
+    const list = $('#gh-repos');
+    langs.innerHTML = '';
+    list.innerHTML = '';
+    if (!state.gh) {
+      const note = state.ghError ? t.ghError : t.ghLoading;
+      langs.appendChild(el('p', { class: 'gh-note', text: note }));
+      list.appendChild(el('p', { class: 'gh-note', text: note }));
+      return;
+    }
 
-    const stats = $('#gh-stats');
-    stats.innerHTML = '';
-    data.stats.forEach((s) => {
-      stats.appendChild(el('div', { class: 'gh-stat' }, [
-        el('p', { class: 'gh-stat-value', text: s.value }),
-        el('p', { class: 'gh-stat-label', text: s.label })
+    const repos = state.gh.filter((r) => !r.fork);
+    const counts = {};
+    repos.forEach((r) => { if (r.language) counts[r.language] = (counts[r.language] || 0) + 1; });
+    const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, LANG_COLORS.length);
+    langs.append(
+      el('div', { class: 'lang-bar', 'aria-hidden': 'true' },
+        top.map(([, count], i) => el('span', { style: `--c:${LANG_COLORS[i]};flex:${count}` }))),
+      el('ul', { class: 'lang-list' }, top.map(([name, count], i) => el('li', {}, [
+        el('span', { class: 'lang-swatch', style: `--c:${LANG_COLORS[i]}` }),
+        el('span', { text: name }),
+        el('b', { text: String(count) })
+      ])))
+    );
+
+    const fmt = (d) => new Date(d).toLocaleDateString(lang === 'PT' ? 'pt-BR' : 'en-GB', { day: '2-digit', month: 'short' });
+    repos.slice(0, 6).forEach((r) => {
+      list.appendChild(el('a', { class: 'repo', href: r.html_url, target: '_blank', rel: 'noopener' }, [
+        el('span', { class: 'repo-name', text: r.name }),
+        el('span', { class: 'repo-meta', text: fmt(r.pushed_at || r.updated_at) })
       ]));
     });
-
-    const langs = $('#gh-languages');
-    langs.innerHTML = '';
-    if (data.languages.length) {
-      data.languages.forEach((l) => {
-        langs.appendChild(el('div', {}, [
-          el('div', { class: 'gh-lang-head' }, [
-            el('span', { class: 'gh-lang-name', text: l.name }),
-            el('span', { class: 'gh-lang-count', text: l.count })
-          ]),
-          el('div', { class: 'gh-lang-bar' }, [
-            el('div', { class: 'gh-lang-bar-fill', style: `width:${l.width}` })
-          ])
-        ]));
-      });
-    } else {
-      langs.appendChild(el('p', { class: 'gh-empty', text: state.ghError ? '—' : '···' }));
-    }
-
-    const repos = $('#gh-repos');
-    repos.innerHTML = '';
-    if (data.repos.length) {
-      data.repos.forEach((r) => {
-        repos.appendChild(el('a', { class: 'gh-repo', href: r.url, target: '_blank', rel: 'noopener' }, [
-          el('span', { class: 'gh-repo-name', text: r.name }),
-          el('span', { class: 'gh-repo-meta', text: r.meta })
-        ]));
-      });
-    } else {
-      repos.appendChild(el('p', { class: 'gh-empty', text: state.ghError ? '—' : '···' }));
-    }
   }
 
   async function loadGithub() {
     try {
-      const [user, repos] = await Promise.all([
-        fetch('https://api.github.com/users/' + GITHUB_USER).then((r) => r.ok ? r.json() : Promise.reject(r.status)),
-        fetch('https://api.github.com/users/' + GITHUB_USER + '/repos?per_page=100&sort=updated').then((r) => r.ok ? r.json() : Promise.reject(r.status))
-      ]);
-      state.gh = { user, repos: Array.isArray(repos) ? repos : [] };
+      const res = await fetch('https://api.github.com/users/' + GITHUB_USER + '/repos?per_page=100&sort=pushed');
+      if (!res.ok) throw new Error(res.status);
+      state.gh = await res.json();
     } catch (e) {
       state.ghError = true;
     }
     renderGithub(state.lang, COPY[state.lang]);
   }
 
-  // — scroll reveal —
-  let io;
-  function setupReveal() {
-    const nodes = $$('[data-reveal]');
-    const show = (elm) => elm.classList.add('is-visible');
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      nodes.forEach(show);
-      return;
-    }
-    if (!io) {
-      io = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) { show(entry.target); io.unobserve(entry.target); }
-        });
-      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
-    }
-    nodes.forEach((elm) => {
-      if (elm.dataset.revealDone === '1') { show(elm); return; }
-      const r = elm.getBoundingClientRect();
-      if (r.top < window.innerHeight * 0.95) { elm.dataset.revealDone = '1'; show(elm); }
-      else io.observe(elm);
-    });
-    document.addEventListener('transitionend', (ev) => {
-      const t = ev.target;
-      if (t && t.dataset && t.dataset.reveal && t.classList.contains('is-visible')) t.dataset.revealDone = '1';
-    }, true);
-  }
-
-  // — full render —
   function render() {
     const lang = state.lang;
     const t = COPY[lang];
     applyStaticCopy(t);
     $('#lang-btn').textContent = t.langLabel;
-    renderStack(lang);
-    renderExperience(lang, t);
-    renderDcArch(lang);
+    $('#lang-btn').setAttribute('aria-label', t.langAria);
+    renderMetrics(t);
+    renderExperience(lang);
+    renderPairs('#dc-arch', DC_ARCH[lang], 'layer', 'value');
     renderProjects(lang, t);
     renderLayers(lang);
-    renderPrinciples(lang);
+    renderPairs('#eng-principles', PRINCIPLES[lang], 'name', 'note');
+    renderStack(lang);
     renderGithub(lang, t);
-    setupReveal();
+  }
+
+  function setupMenu() {
+    const btn = $('#menu-btn');
+    const links = $('#nav-links');
+    const toggle = (open) => {
+      links.classList.toggle('is-open', open);
+      $('.site-header').classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+    };
+    btn.addEventListener('click', () => toggle(!links.classList.contains('is-open')));
+    links.addEventListener('click', (ev) => { if (ev.target.closest('a')) toggle(false); });
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && links.classList.contains('is-open')) { toggle(false); btn.focus(); }
+    });
   }
 
   function init() {
-    $('#years').textContent = METRICS.years;
-    $('#companies').textContent = METRICS.companies;
-    $('#integrations').textContent = METRICS.integrations;
-    $('#technologies').textContent = METRICS.technologies;
-    $('#gh-user-link').textContent = '@' + GITHUB_USER;
-    renderTerminal();
-
     $('#lang-btn').addEventListener('click', () => {
       state.lang = state.lang === 'EN' ? 'PT' : 'EN';
       saveLang(state.lang);
       render();
     });
-
+    setupMenu();
     render();
+    setupBeams();
+    const header = $('.site-header');
+    const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
     loadGithub();
   }
 
